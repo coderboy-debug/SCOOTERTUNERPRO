@@ -1,0 +1,931 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}</style>
+<title>Scooter Tune Pro</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;500&family=IBM+Plex+Mono:wght@500&display=swap">
+<style>
+  /* Layout: Zugangsseite als zwei Spalten (Text links, Eingabe rechts), danach eine Markenübersicht als Raster. */
+  :root {
+    --bg: #EDF0F3;
+    --surface: #F8F9FB;
+    --fg: #12161C;
+    --muted: #586272;
+    --line: #CBD2DB;
+    --accent: #0B6FD1;
+    --on-accent: #FFFFFF;
+    --danger: #B3261E;
+    --g2: #D6246E;
+    --c3: #E08A00;
+    --glow1: rgba(11, 111, 209, 0.20);
+    --glow2: rgba(214, 36, 110, 0.16);
+    --glow3: rgba(224, 138, 0, 0.16);
+    --font-display: 'Barlow Condensed', 'Arial Narrow', Arial, sans-serif;
+    --font-body: 'IBM Plex Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+    --font-mono: 'IBM Plex Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #0E1116;
+      --surface: #161A21;
+      --fg: #E6E9EE;
+      --muted: #9AA4B2;
+      --line: #2A313B;
+      --accent: #4CC9FF;
+      --on-accent: #0E1116;
+      --danger: #FF8A80;
+      --g2: #FF6FAE;
+      --c3: #FFB938;
+      --glow1: rgba(76, 201, 255, 0.22);
+      --glow2: rgba(255, 111, 174, 0.18);
+      --glow3: rgba(255, 185, 56, 0.16);
+      color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #0E1116;
+    --surface: #161A21;
+    --fg: #E6E9EE;
+    --muted: #9AA4B2;
+    --line: #2A313B;
+    --accent: #4CC9FF;
+    --on-accent: #0E1116;
+    --danger: #FF8A80;
+    --g2: #FF6FAE;
+    --c3: #FFB938;
+    --glow1: rgba(76, 201, 255, 0.22);
+    --glow2: rgba(255, 111, 174, 0.18);
+    --glow3: rgba(255, 185, 56, 0.16);
+    color-scheme: dark;
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    background: var(--bg);
+    color: var(--fg);
+    font-family: var(--font-body);
+    font-size: 16px;
+    line-height: 1.55;
+    padding-inline: 16px;
+    padding-block: 32px 40px;
+  }
+  .wrap { max-width: 960px; margin-inline: auto; display: flex; flex-direction: column; gap: 40px; position: relative; z-index: 1; }
+  [hidden] { display: none !important; }
+
+  /* Hintergrund: Farbflächen und ein tunender E-Scooter */
+  .stage {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    overflow: hidden;
+    background:
+      radial-gradient(55% 45% at 88% 92%, var(--glow1), transparent 70%),
+      radial-gradient(45% 40% at 8% 4%, var(--glow2), transparent 70%),
+      radial-gradient(40% 35% at 72% 8%, var(--glow3), transparent 70%);
+  }
+  .scooter { position: absolute; right: -8%; bottom: 3%; width: min(96vw, 740px); height: auto; opacity: 0.18; }
+  body:has(#gate:not([hidden])) .scooter { opacity: 0.45; }
+  @media (min-width: 780px) {
+    .scooter { right: 3%; }
+    body:has(#gate:not([hidden])) .scooter { opacity: 0.9; }
+  }
+  .sc-fg { stroke: var(--fg); }
+  .sc-acc { stroke: var(--accent); }
+  .sc-pink { stroke: var(--g2); }
+  .sc-amb { stroke: var(--c3); }
+  .f-amb { fill: var(--c3); stroke: none; }
+  .f-acc { fill: var(--accent); stroke: none; }
+
+  .grad {
+    background: linear-gradient(100deg, var(--accent), var(--g2));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  .brandmark {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 1.25rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .brandmark::before {
+    content: "";
+    width: 12px; height: 12px;
+    background: var(--accent);
+    clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
+  }
+
+  h1, h2 {
+    font-family: var(--font-display);
+    font-weight: 700;
+    line-height: 1.02;
+    letter-spacing: 0.01em;
+    text-wrap: balance;
+    margin: 0;
+  }
+  h1 { font-size: clamp(2.6rem, 8vw, 4.4rem); }
+  h2 { font-size: clamp(1.9rem, 5vw, 2.6rem); }
+  p { margin: 0; }
+  .lead { color: var(--muted); max-width: 46ch; }
+
+  /* Zugang */
+  .gate { display: grid; grid-template-columns: minmax(0, 1fr); gap: 32px; align-items: start; }
+  @media (min-width: 780px) {
+    .gate { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 56px; padding-top: 24px; }
+  }
+  .gate-copy { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
+
+  .panel {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    padding: 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    min-width: 0;
+  }
+  label, .eyebrow {
+    font-size: 0.78rem;
+    font-weight: 500;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .field { display: flex; flex-direction: column; gap: 8px; }
+  input[type="text"], input[type="search"] {
+    font: inherit;
+    color: var(--fg);
+    background: var(--bg);
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    padding: 12px 14px;
+    width: 100%;
+    min-width: 0;
+  }
+  #code {
+    font-family: var(--font-mono);
+    font-weight: 500;
+    font-size: 1.25rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+  input::placeholder { color: var(--muted); opacity: 0.7; }
+  input:focus-visible, button:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  .cells { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 4px; }
+  .cell { height: 10px; background: var(--line); border-radius: 2px; transition: background 0.15s; }
+  .cell.on { background: var(--accent); }
+  .cell.on:nth-child(n+5) { background: var(--c3); }
+  .cell.on:nth-child(n+9) { background: var(--g2); }
+
+  .btn {
+    font: inherit;
+    font-weight: 500;
+    background: linear-gradient(100deg, var(--accent), var(--g2));
+    color: var(--on-accent);
+    border: 0;
+    border-radius: 4px;
+    padding: 13px 20px;
+    cursor: pointer;
+  }
+  .btn:hover { filter: brightness(1.08); }
+  .btn-quiet {
+    background: transparent;
+    color: var(--fg);
+    border: 1px solid var(--line);
+    padding: 9px 14px;
+    font-size: 0.9rem;
+  }
+  .btn-quiet:hover { border-color: var(--accent); filter: none; }
+
+  .msg { min-height: 1.5em; font-size: 0.92rem; color: var(--danger); }
+  .scam { font-size: 0.95rem; font-weight: 500; color: var(--danger); }
+  .warn { font-size: 0.9rem; color: var(--muted); }
+  .warn strong { color: var(--danger); }
+  .hint {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    max-width: 46ch;
+    min-width: 0;
+  }
+  .hint-title { font-weight: 500; }
+  a.btn { display: inline-block; text-decoration: none; text-align: center; }
+
+  /* Markenübersicht */
+  .bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; }
+  .head { display: flex; flex-direction: column; gap: 10px; }
+  .tools { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 16px; }
+  .tools .field { flex: 1 1 260px; max-width: 420px; }
+  .count { font-family: var(--font-mono); font-size: 0.85rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 210px), 1fr));
+    gap: 12px;
+  }
+  .brand {
+    font: inherit;
+    color: var(--fg);
+    text-align: left;
+    background: var(--surface);
+    background: color-mix(in srgb, hsl(var(--h, 210) 85% 55%) 12%, var(--surface));
+    border: 1px solid var(--line);
+    border-color: color-mix(in srgb, hsl(var(--h, 210) 85% 55%) 40%, var(--line));
+    border-radius: 6px;
+    padding: 14px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    cursor: pointer;
+    min-width: 0;
+  }
+  .brand:hover { border-color: hsl(var(--h, 210) 85% 55%); }
+  .brand[aria-pressed="true"] { border-color: hsl(var(--h, 210) 85% 55%); box-shadow: inset 0 0 0 2px hsl(var(--h, 210) 85% 55%); }
+  .mono {
+    flex: none;
+    width: 46px; height: 46px;
+    display: grid; place-items: center;
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 1.35rem;
+    letter-spacing: 0.04em;
+    color: #10141A;
+    border: 0;
+    border-radius: 6px;
+    background: hsl(var(--h, 210) 90% 58%);
+  }
+  .brand-name { font-weight: 500; overflow-wrap: anywhere; }
+
+  .detail { min-height: 96px; scroll-margin-top: 16px; }
+  #model-search { max-width: 320px; }
+  .models {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 170px), 1fr));
+    gap: 8px;
+  }
+  .models li { min-width: 0; }
+  .model {
+    font: inherit;
+    font-family: var(--font-mono);
+    font-size: 0.88rem;
+    color: var(--fg);
+    text-align: left;
+    width: 100%;
+    padding: 9px 12px;
+    border: 1px solid var(--line);
+    border-color: color-mix(in srgb, hsl(var(--h, 210) 85% 55%) 45%, var(--line));
+    border-radius: 4px;
+    background: var(--bg);
+    background: color-mix(in srgb, hsl(var(--h, 210) 85% 55%) 10%, var(--bg));
+    overflow-wrap: anywhere;
+    cursor: pointer;
+  }
+  .model:hover { border-color: hsl(var(--h, 210) 85% 55%); }
+
+  /* Einstellungsseite */
+  .modes { display: flex; flex-direction: column; gap: 22px; }
+  .mode { display: flex; flex-direction: column; gap: 8px; }
+  .mode-top { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+  .mode-top label { font-size: 1rem; font-weight: 500; letter-spacing: 0; text-transform: none; color: var(--fg); display: flex; align-items: center; gap: 10px; }
+  .mode-top label::before { content: ""; width: 12px; height: 12px; border-radius: 50%; background: var(--mc, var(--accent)); flex: none; }
+  .speed { font-family: var(--font-mono); font-weight: 500; font-size: 1.25rem; font-variant-numeric: tabular-nums; color: var(--mc, var(--fg)); }
+  input[type="range"] { width: 100%; accent-color: var(--mc, var(--accent)); }
+  .check {
+    display: flex;
+    gap: 14px;
+    align-items: flex-start;
+    text-transform: none;
+    letter-spacing: 0;
+    font-size: 1rem;
+    font-weight: 400;
+    color: var(--fg);
+    cursor: pointer;
+  }
+  .check input { width: 22px; height: 22px; margin: 2px 0 0; flex: none; accent-color: var(--accent); }
+  .check-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+  .check-title { font-weight: 500; }
+  .check-sub { color: var(--muted); font-size: 0.9rem; }
+  .status { display: flex; align-items: center; gap: 10px; font-weight: 500; }
+  .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--line); flex: none; }
+  .dot.on { background: var(--accent); }
+  .actions { display: flex; flex-wrap: wrap; gap: 12px; }
+  .btn:disabled { opacity: 0.45; cursor: not-allowed; filter: none; }
+  .info { min-height: 1.5em; color: var(--muted); font-size: 0.92rem; }
+  .info.err { color: var(--danger); }
+  .empty { color: var(--muted); }
+  .note { font-size: 0.82rem; color: var(--muted); max-width: 70ch; border-top: 1px solid var(--line); padding-top: 16px; }
+</style>
+</head>
+<body>
+
+<div class="stage" aria-hidden="true">
+  <svg class="scooter" viewBox="0 0 620 340" fill="none" stroke-linecap="round" stroke-linejoin="round" focusable="false">
+    <g class="sc-amb" stroke-width="5">
+      <path d="M10 120 H110"/>
+      <path d="M40 160 H150"/>
+      <path d="M0 200 H90"/>
+      <path d="M30 240 H80"/>
+    </g>
+    <defs>
+      <linearGradient id="beam" x1="0" y1="0" x2="1" y2="0">
+        <stop offset="0" style="stop-color: var(--accent); stop-opacity: 0.5"/>
+        <stop offset="1" style="stop-color: var(--accent); stop-opacity: 0"/>
+      </linearGradient>
+    </defs>
+    <path d="M460 96 L615 40 L615 150 Z" fill="url(#beam)" stroke="none"/>
+    <g class="sc-fg" stroke-width="14">
+      <circle cx="160" cy="262" r="48"/>
+      <circle cx="470" cy="262" r="48"/>
+    </g>
+    <g class="sc-acc" stroke-width="5">
+      <circle cx="160" cy="262" r="26"/>
+      <circle cx="470" cy="262" r="26"/>
+    </g>
+    <path class="sc-fg" stroke-width="24" d="M160 238 H460"/>
+    <path class="sc-pink" stroke-width="6" d="M190 238 H430"/>
+    <path class="sc-fg" stroke-width="14" d="M470 238 L440 78"/>
+    <path class="sc-fg" stroke-width="12" d="M408 70 H470"/>
+    <path class="sc-pink" stroke-width="8" d="M114 232 A52 52 0 0 1 206 232"/>
+    <circle class="f-amb" cx="452" cy="96" r="9"/>
+    <path class="f-amb" d="M318 212 L296 242 H312 L304 264 L334 230 H318 Z"/>
+  </svg>
+</div>
+
+<div class="wrap">
+
+  <section id="gate" class="gate" aria-labelledby="gate-title">
+    <div class="gate-copy">
+      <div class="brandmark">Scooter Tune Pro</div>
+      <h1 id="gate-title">Tune deinen <span class="grad">E-Scooter</span></h1>
+      <p class="lead">Gib den Lizenzcode ein. Danach stehen dir alle verfügbaren Marken zur Verfügung.</p>
+      <div class="hint" id="ios-hint" hidden>
+        <p class="hint-title">Auf dem iPhone brauchst du die App Bluefy</p>
+        <p>Safari kann keine Bluetooth-Verbindung zum Scooter aufbauen. Lade Bluefy aus dem App Store, öffne die App und gib dort diesen Link ein.</p>
+        <div class="actions">
+          <a class="btn" href="https://apps.apple.com/app/id1492822055" target="_blank" rel="noopener">Bluefy im App Store</a>
+          <button class="btn btn-quiet" id="copy-link" type="button">Link kopieren</button>
+        </div>
+        <p class="info" id="copy-msg" aria-live="polite"></p>
+      </div>
+    </div>
+
+    <form id="gate-form" class="panel" autocomplete="off" novalidate>
+      <div class="field">
+        <label for="code">Lizenzcode</label>
+        <input id="code" type="text" inputmode="text" placeholder="XXXX-XXXX-XXXX" maxlength="14" spellcheck="false" autocapitalize="characters" autocorrect="off" aria-describedby="code-msg">
+      </div>
+      <div class="cells" id="cells" aria-hidden="true"></div>
+      <button class="btn" type="submit">Freischalten</button>
+      <p class="msg" id="code-msg" role="alert" aria-live="assertive"></p>
+      <p class="scam"><strong>Wichtig:</strong> Kaufe den Lizenzcode nur bei <strong>shimon7532</strong>. Alle anderen Verkäufer sind Scammer.</p>
+      <p class="warn"><strong>Achtung:</strong> Nur für Privatgrundstücke. Im Verkehr auf öffentlichen Straßen sind Änderungen an der Geschwindigkeit nicht erlaubt.</p>
+    </form>
+  </section>
+
+  <section id="catalog" hidden aria-labelledby="cat-title">
+    <div class="wrap">
+      <div class="bar">
+        <div class="brandmark">Scooter Tune Pro</div>
+        <button class="btn btn-quiet" id="logout" type="button">Abmelden</button>
+      </div>
+
+      <div class="head">
+        <h2 id="cat-title">Marken auswählen</h2>
+        <p class="lead">Wähle die Marke deines E-Scooters.</p>
+      </div>
+
+      <div class="tools">
+        <div class="field">
+          <label for="search">Marke suchen</label>
+          <input id="search" type="search" placeholder="z. B. Xiaomi" spellcheck="false">
+        </div>
+        <p class="count" id="count"></p>
+      </div>
+
+      <div class="grid" id="grid"></div>
+
+      <div class="panel detail" id="detail" aria-live="polite">
+        <p class="empty">Wähle eine Marke, um ihre Modelle zu sehen.</p>
+      </div>
+
+      <p class="note">Hinweis: Eingriffe in Leistung oder Höchstgeschwindigkeit können die Betriebserlaubnis und den Versicherungsschutz für den Verkehr auf öffentlichen Straßen aufheben. Nutze Änderungen nur dort, wo sie erlaubt sind, zum Beispiel auf Privatgelände.</p>
+    </div>
+  </section>
+
+  <section id="tuner" hidden aria-labelledby="tuner-title">
+    <div class="wrap">
+      <div class="bar">
+        <div class="brandmark">Scooter Tune Pro</div>
+        <button class="btn btn-quiet" id="back" type="button">Zurück</button>
+      </div>
+
+      <div class="head">
+        <p class="eyebrow" id="tuner-brand"></p>
+        <h2 id="tuner-title"></h2>
+      </div>
+
+      <div class="panel">
+        <p class="eyebrow">Höchstgeschwindigkeit pro Fahrmodus</p>
+        <div class="modes" id="modes"></div>
+      </div>
+
+      <div class="panel">
+        <label class="check" for="zero-start">
+          <input id="zero-start" type="checkbox">
+          <span class="check-text">
+            <span class="check-title">Zero Start</span>
+            <span class="check-sub">Der Scooter fährt aus dem Stand an, ohne vorheriges Anschieben.</span>
+          </span>
+        </label>
+        <label class="check" for="legal-mode">
+          <input id="legal-mode" type="checkbox">
+          <span class="check-text">
+            <span class="check-title">Police Mode</span>
+            <span class="check-sub">Begrenzt alle Modi auf 20 km/h, die gesetzliche Grenze in der Schweiz und in Deutschland.</span>
+          </span>
+        </label>
+      </div>
+
+      <div class="panel">
+        <div class="status"><span class="dot" id="bt-dot"></span><span id="bt-status">Nicht verbunden</span></div>
+        <div class="actions">
+          <button class="btn" id="connect" type="button">Verbinden</button>
+          <button class="btn btn-quiet" id="apply" type="button" disabled>Übernehmen</button>
+          <button class="btn btn-quiet" id="connect-all" type="button">Alle Bluetooth-Geräte anzeigen</button>
+        </div>
+        <p class="info" id="bt-msg" aria-live="polite"></p>
+      </div>
+
+      <p class="note">Hinweis: Geschwindigkeiten über der gesetzlichen Grenze sind im Verkehr auf öffentlichen Straßen nicht erlaubt und können Betriebserlaubnis und Versicherungsschutz aufheben. Nutze sie nur auf Privatgelände.</p>
+    </div>
+  </section>
+
+</div>
+
+<script>
+  // ---- Einstellungen: hier pflegst du Lizenzcodes und Marken ----
+  // Gültige Lizenzcodes (12 Zeichen ohne Bindestriche, in Großbuchstaben)
+  // Eingabe im Feld: 1234-5678-9012
+  var VALID_CODES = [
+    "123456789012"
+  ];
+
+  var BRANDS = [
+    { name: "Ninebot", models: [
+      "ES1", "ES1L", "ES1LD", "ES2", "ES2L", "ES3", "ES3 Plus", "ES4",
+      "Max G30", "Max G30D", "Max G30E", "Max G30P", "Max G30M", "Max G30D II", "Max G30E II",
+      "Max G30LE", "Max G30LP", "Max G30LD", "Max G30LE II", "Max G30LD II",
+      "Max Pro", "Max Plus", "Max Plus X",
+      "Max G2", "Max G2E", "Max G2D",
+      "Max G3", "Max G3 E", "Max G3 D", "Max G3 Plus", "Max G3 Pro",
+      "Max S100", "S100L", "S100X",
+      "C1", "C2 Lite", "C2 Pro", "Apex D110L", "Apex D110X",
+      "D18E", "D18U", "D18W", "D28E", "D28J", "D28U", "D28D", "D38E", "D38U", "D38D", "D40", "D40X",
+      "E22", "E22D", "E22E", "E25", "E25A", "E25D", "E25E", "E45", "E45D", "E45E",
+      "E2", "E2 Plus", "E2 Pro", "E2 E II", "E2 Plus II",
+      "E3", "E3 D", "E3 E", "E3 Pro", "E3 Pro D", "E3 Pro E",
+      "F20A", "F20D", "F25", "F25E", "F25I", "F30", "F30D", "F30E", "F30S", "F30 Plus", "F35",
+      "F40", "F40A", "F40D", "F40E", "F40I", "F60", "F65", "F65D", "F65I",
+      "F2", "F2 D", "F2 E", "F2 E II", "F2 Plus", "F2 Plus E", "F2 Pro", "F2 Pro E", "F2 Pro II D", "F2 Pro II E",
+      "F3", "F3 D", "F3 E", "F3 Pro", "F3 Pro D", "F3 Pro E",
+      "GT1", "GT2", "GT2 Megatron", "GT3", "GT3 Pro",
+      "P65", "P65A", "P65E", "P65U", "P100S", "P100SE", "P100SU",
+      "Lite L60E", "Lite L60L", "Lite L60X",
+      "ZT3 Pro", "ZT3 Max E"
+    ] },
+    { name: "Xiaomi", models: [
+      "Mi M365", "Mi Pro (M365 Pro)", "Mi Essential", "Mi 1S", "Mi Pro 2", "Mi 3", "Mi 3 Lite",
+      "4 Go", "4 Lite", "4", "4 Pro", "4 Pro (2. Generation)", "4 Pro Nordic Edition", "4 Pro Plus", "4 Ultra",
+      "Elite", "5", "5 Pro", "5 Max", "5 Elite",
+      "6 Lite", "6", "6 Pro", "6 Max", "6 Ultra"
+    ] },
+    { name: "Navee", models: [
+      "N65", "N65i", "V25i", "V50i", "S65", "S40", "V40i", "K100",
+      "G5", "G5 Pro", "G5 Max",
+      "ST3", "ST3 Pro", "GT3", "GT3 Pro", "GT3 Max", "GT5 Max",
+      "XT5 Pro", "NT5 Max", "NT5 Ultra X", "UT5 Max", "UT5 Ultra X"
+    ] },
+    { name: "Kukirin", models: [
+      "G1 Pro", "G2", "G2 Pro", "G2 Max", "G2 Master",
+      "G3", "G3 Pro", "G4", "G4 Max", "G4 Ultra",
+      "M4", "M4 Pro", "M4 Max", "M5 Pro", "S3 Pro", "T3"
+    ] },
+    { name: "RCB", models: [
+      "D5", "D7", "R9X", "R9X Pro", "R10X", "R12", "R12 Pro", "R15", "R17", "R19"
+    ] },
+    { name: "Niu", models: [
+      "KQi1 Pro", "KQi2 Pro", "KQi3 Sport", "KQi3 Pro", "KQi3 Max",
+      "KQi Air", "KQi Air X", "KQi Youth+",
+      "KQi 100F", "KQi 100P", "KQi 200F", "KQi 200P", "KQi 300P", "KQi 300X"
+    ] },
+    { name: "Doc Green", models: [
+      "ESA 800", "ESA 5000", "ESA 1919 EKFV", "EWA 6000 EKFV"
+    ] },
+    { name: "Joyor", models: [
+      "C10", "C10 DGT", "E6-S", "S8", "S8E", "S8-S-Z", "S-PRO DGT",
+      "T10", "T6D DGT", "T-PRO DGT", "Y6-S", "Y8-S ABE", "Y10"
+    ] },
+    { name: "Evercross", models: [
+      "EV08E", "EV10K Pro", "EV85F", "H5", "H7", "H9", "HB24", "HB24 Max"
+    ] },
+    { name: "Hitway", models: [
+      "H9", "H10", "H10 Pro", "H11"
+    ] },
+    { name: "Ausom", models: [
+      "DT2 Pro", "F1 Max", "Gosoul 2", "Gosoul 2 Dual Motor", "Gosoul 2 Pro", "Gosoul 2 Pro Dual Motor",
+      "K20 Commuter", "Laluz 2 Pro", "L1", "L1 ABE", "L2", "L2 Dual Motor", "L2 Max", "L2 Max Dual Motor", "SR1"
+    ] }
+  ];
+  // ---------------------------------------------------------------
+
+  var STORE_KEY = "voltwerk-unlock";
+  var CODE_LEN = 12;
+
+  var gate = document.getElementById("gate");
+  var catalog = document.getElementById("catalog");
+  var form = document.getElementById("gate-form");
+  var codeInput = document.getElementById("code");
+  var msg = document.getElementById("code-msg");
+  var cellsEl = document.getElementById("cells");
+  var grid = document.getElementById("grid");
+  var search = document.getElementById("search");
+  var count = document.getElementById("count");
+  var detail = document.getElementById("detail");
+  var selected = null;
+
+  for (var i = 0; i < CODE_LEN; i++) {
+    var c = document.createElement("span");
+    c.className = "cell";
+    cellsEl.appendChild(c);
+  }
+
+  function normalize(v) {
+    return v.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, CODE_LEN);
+  }
+  function format(raw) {
+    return raw.replace(/(.{4})(?=.)/g, "$1-");
+  }
+  function paintCells(n) {
+    var cells = cellsEl.children;
+    for (var i = 0; i < cells.length; i++) {
+      cells[i].classList.toggle("on", i < n);
+    }
+  }
+
+  function remember(code) {
+    try { localStorage.setItem(STORE_KEY, code); } catch (e) {}
+  }
+  function forget() {
+    try { localStorage.removeItem(STORE_KEY); } catch (e) {}
+  }
+  function remembered() {
+    try { return localStorage.getItem(STORE_KEY); } catch (e) { return null; }
+  }
+
+  function unlock() {
+    gate.hidden = true;
+    catalog.hidden = false;
+    renderBrands();
+  }
+  function lock() {
+    forget();
+    selected = null;
+    disconnectBt();
+    tuner.hidden = true;
+    catalog.hidden = true;
+    gate.hidden = false;
+    codeInput.value = "";
+    paintCells(0);
+    msg.textContent = "";
+    codeInput.focus();
+  }
+
+  codeInput.addEventListener("input", function () {
+    var raw = normalize(codeInput.value);
+    codeInput.value = format(raw);
+    paintCells(raw.length);
+    msg.textContent = "";
+  });
+
+  form.addEventListener("submit", function (e) {
+    e.preventDefault();
+    var raw = normalize(codeInput.value);
+    if (raw.length < CODE_LEN) {
+      msg.textContent = "Der Lizenzcode hat 12 Zeichen. Es fehlen noch " + (CODE_LEN - raw.length) + ".";
+      return;
+    }
+    if (VALID_CODES.indexOf(raw) !== -1) {
+      remember(raw);
+      unlock();
+    } else {
+      msg.textContent = "Dieser Lizenzcode ist ungültig. Prüfe die Eingabe auf Tippfehler.";
+    }
+  });
+
+  document.getElementById("logout").addEventListener("click", lock);
+
+  function hueOf(b) { return (BRANDS.indexOf(b) * 33 + 205) % 360; }
+
+  function renderBrands() {
+    var q = search.value.trim().toLowerCase();
+    var list = BRANDS.filter(function (b) {
+      return b.name.toLowerCase().indexOf(q) !== -1;
+    });
+    grid.innerHTML = "";
+    list.forEach(function (b) {
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "brand";
+      btn.style.setProperty("--h", String(hueOf(b)));
+      btn.setAttribute("aria-pressed", String(selected === b.name));
+      var mono = document.createElement("span");
+      mono.className = "mono";
+      mono.textContent = b.name.replace(/[^A-Za-zÄÖÜäöü]/g, "").slice(0, 2).toUpperCase();
+      var name = document.createElement("span");
+      name.className = "brand-name";
+      name.textContent = b.name;
+      btn.appendChild(mono);
+      btn.appendChild(name);
+      btn.addEventListener("click", function () {
+        selected = b.name;
+        renderBrands();
+        renderDetail(b);
+      });
+      grid.appendChild(btn);
+    });
+    count.textContent = list.length + (list.length === 1 ? " Marke" : " Marken");
+    if (!list.length) {
+      var none = document.createElement("p");
+      none.className = "empty";
+      none.textContent = "Keine Marke gefunden. Prüfe die Schreibweise.";
+      grid.appendChild(none);
+    }
+  }
+
+  function renderDetail(b) {
+    detail.innerHTML = "";
+    detail.style.setProperty("--h", String(hueOf(b)));
+    var h = document.createElement("h2");
+    h.textContent = b.name;
+    detail.appendChild(h);
+    var n = b.models ? b.models.length : 0;
+    var p = document.createElement("p");
+    if (!n) {
+      p.className = "empty";
+      p.textContent = "Für " + b.name + " sind noch keine Modelle eingetragen.";
+      detail.appendChild(p);
+      return;
+    }
+    p.className = "count";
+    p.textContent = n + (n === 1 ? " Modell" : " Modelle");
+    detail.appendChild(p);
+    var ul = document.createElement("ul");
+    ul.className = "models";
+    b.models.forEach(function (m) {
+      var li = document.createElement("li");
+      var mb = document.createElement("button");
+      mb.type = "button";
+      mb.className = "model";
+      mb.textContent = m;
+      mb.addEventListener("click", function () { openTuner(b, m); });
+      li.appendChild(mb);
+      ul.appendChild(li);
+    });
+    if (n > 16) {
+      var sf = document.createElement("input");
+      sf.type = "search";
+      sf.id = "model-search";
+      sf.placeholder = "Modell suchen";
+      sf.setAttribute("aria-label", "Modell suchen");
+      sf.addEventListener("input", function () {
+        var q = sf.value.trim().toLowerCase();
+        Array.prototype.forEach.call(ul.children, function (li) {
+          li.hidden = li.textContent.toLowerCase().indexOf(q) === -1;
+        });
+      });
+      detail.appendChild(sf);
+    }
+    detail.appendChild(ul);
+    var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    detail.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
+  }
+
+  search.addEventListener("input", renderBrands);
+
+  // ---- Einstellungsseite und Bluetooth ----
+  var LEGAL_LIMIT = 20;
+  var MODES = [
+    { id: "eco", label: "Eco", speed: 15, max: 25, hue: 150 },
+    { id: "drive", label: "Drive", speed: 25, max: 35, hue: 205 },
+    { id: "sport", label: "Sport", speed: 35, max: 75, hue: 345 }
+  ];
+  var tuner = document.getElementById("tuner");
+  var tunerBrand = document.getElementById("tuner-brand");
+  var tunerTitle = document.getElementById("tuner-title");
+  var modesEl = document.getElementById("modes");
+  var legal = document.getElementById("legal-mode");
+  var btDot = document.getElementById("bt-dot");
+  var btStatus = document.getElementById("bt-status");
+  var btMsg = document.getElementById("bt-msg");
+  var btnConnect = document.getElementById("connect");
+  var btnApply = document.getElementById("apply");
+  var btnAll = document.getElementById("connect-all");
+  var sliders = [];
+  var btDevice = null;
+  var curBrand = "";
+  var curModel = "";
+
+  MODES.forEach(function (m) {
+    var row = document.createElement("div");
+    row.className = "mode";
+    row.style.setProperty("--mc", "hsl(" + m.hue + " 85% 52%)");
+    var top = document.createElement("div");
+    top.className = "mode-top";
+    var lab = document.createElement("label");
+    lab.htmlFor = "sp-" + m.id;
+    lab.textContent = m.label + " (bis " + m.max + " km/h)";
+    var out = document.createElement("output");
+    out.className = "speed";
+    var input = document.createElement("input");
+    input.type = "range";
+    input.id = "sp-" + m.id;
+    input.min = "5";
+    input.max = String(m.max);
+    input.step = "1";
+    input.value = String(m.speed);
+    function paint() { out.textContent = input.value + " km/h"; }
+    input.addEventListener("input", paint);
+    paint();
+    top.appendChild(lab);
+    top.appendChild(out);
+    row.appendChild(top);
+    row.appendChild(input);
+    modesEl.appendChild(row);
+    sliders.push(input);
+  });
+
+  legal.addEventListener("change", function () {
+    sliders.forEach(function (s) { s.disabled = legal.checked; });
+  });
+
+  function openTuner(brand, model) {
+    curBrand = brand.name;
+    curModel = model;
+    tunerBrand.textContent = brand.name;
+    tunerTitle.textContent = model;
+    btMsg.textContent = "";
+    btMsg.className = "info";
+    catalog.hidden = true;
+    tuner.hidden = false;
+    window.scrollTo(0, 0);
+  }
+
+  document.getElementById("back").addEventListener("click", function () {
+    disconnectBt();
+    tuner.hidden = true;
+    catalog.hidden = false;
+  });
+
+  function setBt(connected, text) {
+    btDot.classList.toggle("on", connected);
+    btStatus.textContent = text;
+    btnApply.disabled = !connected;
+    btnConnect.textContent = connected ? "Trennen" : "Verbinden";
+  }
+  function setMsg(text, isError) {
+    btMsg.textContent = text;
+    btMsg.className = isError ? "info err" : "info";
+  }
+
+  function disconnectBt() {
+    try {
+      if (btDevice && btDevice.gatt && btDevice.gatt.connected) {
+        btDevice.gatt.disconnect();
+      }
+    } catch (e) {}
+    btDevice = null;
+    setBt(false, "Nicht verbunden");
+  }
+
+  function onDisconnected() {
+    btDevice = null;
+    setBt(false, "Verbindung getrennt");
+  }
+
+  function filtersFor(brandName, modelName) {
+    var raw = [
+      brandName + " " + modelName,
+      brandName + "-" + modelName,
+      brandName + "_" + modelName,
+      brandName + modelName,
+      modelName
+    ];
+    var names = [];
+    raw.forEach(function (n) {
+      [n, n.toUpperCase()].forEach(function (v) {
+        if (names.indexOf(v) === -1) names.push(v);
+      });
+    });
+    return names.map(function (n) { return { namePrefix: n }; });
+  }
+
+  function connectBt(all) {
+    if (!navigator.bluetooth) {
+      setMsg("Dieser Browser unterstützt kein Web Bluetooth. Öffne die Seite auf dem iPhone in Bluefy oder auf Android und am Computer in Chrome.", true);
+      return;
+    }
+    setMsg("Suche nach Geräten in der Nähe …", false);
+    var opts = all ? { acceptAllDevices: true } : { filters: filtersFor(curBrand, curModel) };
+    navigator.bluetooth.requestDevice(opts).then(function (dev) {
+      btDevice = dev;
+      dev.addEventListener("gattserverdisconnected", onDisconnected);
+      setBt(false, "Verbinde mit " + (dev.name || "Gerät") + " …");
+      return dev.gatt.connect().then(function () {
+        setBt(true, "Verbunden mit " + (dev.name || "Gerät"));
+        setMsg("", false);
+      });
+    }).catch(function (err) {
+      btDevice = null;
+      setBt(false, "Nicht verbunden");
+      var n = err && err.name;
+      if (n === "NotFoundError") {
+        setMsg(all
+          ? "Es wurde kein Gerät ausgewählt."
+          : "Es wurde kein passender Scooter gefunden oder ausgewählt. Wenn dein Scooter fehlt, tippe auf „Alle Bluetooth-Geräte anzeigen“.", true);
+      } else if (n === "SecurityError" || n === "NotAllowedError") {
+        setMsg("Bluetooth ist hier blockiert. Öffne die Seite in Bluefy über deine eigene Domain mit https.", true);
+      } else {
+        setMsg("Die Verbindung ist fehlgeschlagen. Bleib nah am Scooter und versuche es erneut.", true);
+      }
+    });
+  }
+
+  btnConnect.addEventListener("click", function () {
+    if (btDevice && btDevice.gatt && btDevice.gatt.connected) {
+      disconnectBt();
+      setMsg("", false);
+    } else {
+      connectBt(false);
+    }
+  });
+
+  btnAll.addEventListener("click", function () {
+    disconnectBt();
+    connectBt(true);
+  });
+
+  btnApply.addEventListener("click", function () {
+    setMsg("Das Senden der Einstellungen an den Scooter ist noch nicht eingerichtet. Am Scooter wurde nichts verändert.", true);
+  });
+
+  // Hinweis auf Bluefy: nur auf iPhone und iPad, wenn der Browser kein Web Bluetooth kann (zum Beispiel Safari)
+  var iosHint = document.getElementById("ios-hint");
+  var isIos = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+    (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  if (isIos && !navigator.bluetooth) {
+    iosHint.hidden = false;
+  }
+
+  document.getElementById("copy-link").addEventListener("click", function () {
+    var out = document.getElementById("copy-msg");
+    var url = window.location.href;
+    function fallback() { out.textContent = "Kopieren ist nicht möglich. Dein Link: " + url; }
+    try {
+      navigator.clipboard.writeText(url).then(function () {
+        out.textContent = "Link kopiert.";
+      }).catch(fallback);
+    } catch (e) {
+      fallback();
+    }
+  });
+
+  var saved = remembered();
+  if (saved && VALID_CODES.indexOf(saved) !== -1) {
+    unlock();
+  }
+</script>
+
+</body>
+</html>
